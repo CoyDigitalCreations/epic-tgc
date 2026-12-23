@@ -1,5 +1,8 @@
-import { useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useCardStore } from '../store/useCardStore'
+import { claveImagenVariante, useVariantesStore } from '../store/useVariantesStore'
+import { getCardImage } from '../utils/image-store'
+import { aplicarVariante } from '../../shared/data/variantes'
 import { exportCardToPng, exportCardToWebp } from '../utils/export-png'
 import { fileToCompressedDataUrl, isValidImageFile } from '../utils/file-to-data-url'
 import { useCardImage } from '../hooks/useCardImage'
@@ -639,7 +642,8 @@ export function CardPreview({
   const [imageError, setImageError] = useState<string | null>(null)
 
   const handleImageClick = () => {
-    if (editable) imageInputRef.current?.click()
+    // con una variante a la vista el arte mostrado no es el de la carta: no se edita desde ahí
+    if (editable && !variante) imageInputRef.current?.click()
   }
 
   const handleImageFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -683,6 +687,31 @@ export function CardPreview({
     displayCard?.imageUrl,
   )
 
+  // Variantes de esta carta cargadas en el Maker (foil/holo, arte alterno, full art): se pueden previsualizar sobre la carta real
+  const todasLasVariantes = useVariantesStore((s) => s.variantes)
+  const variantesDeLaCarta = displayCard ? todasLasVariantes.filter((v) => v.cardId === displayCard.id) : []
+  const [varianteId, setVarianteId] = useState<string | null>(null)
+  const variante = variantesDeLaCarta.find((v) => v.id === varianteId) ?? null
+  const [arteVariante, setArteVariante] = useState<string | undefined>()
+  const cardIdActual = displayCard?.id
+  useEffect(() => {
+    // al cambiar de carta se vuelve a la versión normal
+    setVarianteId(null)
+  }, [cardIdActual])
+  useEffect(() => {
+    let vigente = true
+    if (!variante?.tieneImagen) {
+      setArteVariante(undefined)
+      return
+    }
+    getCardImage(claveImagenVariante(variante.id)).then((url) => {
+      if (vigente) setArteVariante(url)
+    })
+    return () => {
+      vigente = false
+    }
+  }, [variante?.id, variante?.tieneImagen])
+
   if (!displayCard) {
     return (
       <div
@@ -704,6 +733,7 @@ export function CardPreview({
 
   // PNG para imprimir (nombre legible); WebP para el arte del juego (nombre = id, como espera public/cartas)
   const handleExport = async () => {
+    if (variante) return // la variante es solo vista previa: exportarla metería el brillo en las imágenes del manual
     if (previewRef.current) {
       await exportCardToPng(
         previewRef.current,
@@ -713,7 +743,7 @@ export function CardPreview({
   }
 
   const handleExportWebp = async () => {
-    if (!previewRef.current) return
+    if (!previewRef.current || variante) return
     try {
       await exportCardToWebp(previewRef.current, displayCard.id)
     } catch (e) {
@@ -727,7 +757,7 @@ export function CardPreview({
     <div
       ref={previewRef}
       id="card-preview"
-      onMouseEnter={() => editable && setImageHover(true)}
+      onMouseEnter={() => editable && !variante && setImageHover(true)}
       onMouseLeave={() => editable && setImageHover(false)}
       style={{
         width: 744,
@@ -737,10 +767,12 @@ export function CardPreview({
       className="select-none"
     >
       <RenderCarta
-        card={displayCard}
-        imageUrl={resolvedImageUrl}
+        card={aplicarVariante(displayCard, variante ?? undefined)}
+        imageUrl={arteVariante ?? resolvedImageUrl}
         onArtClick={handleImageClick}
-        artCursor={editable ? 'pointer' : 'default'}
+        artCursor={editable && !variante ? 'pointer' : 'default'}
+        acabado={variante?.acabado}
+        acabadoAnimado
       />
 
       {/* Hover overlay para imagen editable */}
@@ -808,22 +840,50 @@ export function CardPreview({
     </div>
   )
 
+  const textoSinExportar = 'Estás viendo una variante (solo vista previa). Vuelve a «Normal» para exportar la carta.'
+  const selectorVariantes =
+    variantesDeLaCarta.length > 0 ? (
+      <div role="group" aria-label="Variantes de la carta" className="flex max-w-full flex-wrap items-center justify-center gap-1.5">
+        {[{ id: null, nombre: 'Normal' }, ...variantesDeLaCarta].map((v) => {
+          const activa = v.id === (variante?.id ?? null)
+          return (
+            <button
+              key={v.id ?? 'normal'}
+              type="button"
+              aria-pressed={activa}
+              onClick={() => setVarianteId(v.id)}
+              className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+                activa ? 'border-ether-400 bg-ether-600/30 text-ether-100' : 'border-white/10 bg-white/[0.04] text-gray-300 hover:text-gray-100'
+              }`}
+            >
+              {v.nombre}
+            </button>
+          )
+        })}
+      </div>
+    ) : null
+
   if (standalone) {
     return (
       <div className="flex flex-col items-center gap-4">
         {cardContent}
+        {selectorVariantes}
         <div className="flex gap-3">
           <button
             onClick={handleExport}
-            className="bg-ether-600 hover:bg-ether-700 text-white font-medium px-6 py-2 rounded 
-                       transition-colors cursor-pointer text-sm"
+            disabled={!!variante}
+            title={variante ? textoSinExportar : undefined}
+            className="bg-ether-600 hover:bg-ether-700 text-white font-medium px-6 py-2 rounded
+                       transition-colors cursor-pointer text-sm disabled:cursor-not-allowed disabled:opacity-40"
           >
             Exportar PNG
           </button>
           <button
             onClick={handleExportWebp}
-            className="bg-ether-600 hover:bg-ether-700 text-white font-medium px-6 py-2 rounded 
-                       transition-colors cursor-pointer text-sm"
+            disabled={!!variante}
+            title={variante ? textoSinExportar : undefined}
+            className="bg-ether-600 hover:bg-ether-700 text-white font-medium px-6 py-2 rounded
+                       transition-colors cursor-pointer text-sm disabled:cursor-not-allowed disabled:opacity-40"
           >
             Exportar WebP
           </button>
@@ -852,16 +912,21 @@ export function CardPreview({
           {cardContent}
         </div>
       </div>
+      {selectorVariantes}
       <div className="flex gap-3">
         <button
           onClick={handleExport}
-          className="text-xs text-ether-400 hover:text-ether-300 transition-colors cursor-pointer bg-transparent border-none"
+          disabled={!!variante}
+          title={variante ? textoSinExportar : undefined}
+          className="text-xs text-ether-400 hover:text-ether-300 transition-colors cursor-pointer bg-transparent border-none disabled:cursor-not-allowed disabled:opacity-40"
         >
           Exportar PNG
         </button>
         <button
           onClick={handleExportWebp}
-          className="text-xs text-ether-400 hover:text-ether-300 transition-colors cursor-pointer bg-transparent border-none"
+          disabled={!!variante}
+          title={variante ? textoSinExportar : undefined}
+          className="text-xs text-ether-400 hover:text-ether-300 transition-colors cursor-pointer bg-transparent border-none disabled:cursor-not-allowed disabled:opacity-40"
         >
           Exportar WebP
         </button>

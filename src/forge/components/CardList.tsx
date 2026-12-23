@@ -468,6 +468,14 @@ export function CardList({ onPlegar }: { onPlegar?: () => void } = {}) {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            onClick={() => setShowVariantesModal(true)}
+            title="Foil, holo, arte alterno y full art de una carta"
+            className="cursor-pointer rounded-lg border border-ether-400/40 bg-ether-600/20 px-3 py-1 text-xs text-ether-200 transition-colors hover:bg-ether-600/40"
+          >
+            ✨ Variantes
+          </button>
           <details ref={menuArchivoRef} className="relative">
             <summary className="cursor-pointer list-none rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-xs text-gray-200 transition-colors hover:bg-white/10">
               Archivo ▾
@@ -831,14 +839,6 @@ export function CardList({ onPlegar }: { onPlegar?: () => void } = {}) {
                          text-ether-300 transition-colors cursor-pointer"
             >
               + Crear paquete
-            </button>
-            <button
-              onClick={() => setShowVariantesModal(true)}
-              title="Foil, holo, arte alterno y full art de una carta"
-              className="px-3 py-1 rounded-full text-xs bg-surface-2 hover:bg-card-border
-                         text-gray-300 transition-colors cursor-pointer"
-            >
-              ✨ Variantes
             </button>
             <button
               onClick={() => paqueteFileInputRef.current?.click()}

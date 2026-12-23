@@ -19,6 +19,16 @@ beforeEach(() => {
 })
 
 describe('CardList', () => {
+  it('el botón «Variantes» está a la vista (no escondido en un desplegable) y abre el modal', () => {
+    const { container } = render(<CardList />)
+    const boton = screen.getByRole('button', { name: /Variantes/ })
+    // ningún <details> (los desplegables cerrados) puede contenerlo: así no se pierde otra vez
+    expect(container.querySelector('details')?.contains(boton)).toBeFalsy()
+    expect(boton.closest('details')).toBeNull()
+    fireEvent.click(boton)
+    expect(screen.getByText('Variantes de carta')).toBeInTheDocument()
+  })
+
   it('shows empty state when collection is empty', () => {
     render(<CardList />)
     expect(screen.getByText('No hay cartas todavía')).toBeInTheDocument()
