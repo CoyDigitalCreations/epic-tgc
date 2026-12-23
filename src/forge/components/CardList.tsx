@@ -8,6 +8,7 @@ import { RuneIcon } from './card-art'
 import { ConfirmModal } from './modals/ConfirmModal'
 import { ColeccionModal } from './modals/ColeccionModal'
 import { PaqueteModal } from './modals/PaqueteModal'
+import { VariantesModal } from './modals/VariantesModal'
 import { useCardImage } from '../hooks/useCardImage'
 import type { AnyCard } from '../../shared/types'
 
@@ -235,6 +236,7 @@ export function CardList({ onPlegar }: { onPlegar?: () => void } = {}) {
   const crearPaquete = useCardStore((s) => s.crearPaquete)
   const eliminarPaquete = useCardStore((s) => s.eliminarPaquete)
   const [showPaqueteModal, setShowPaqueteModal] = useState(false)
+  const [showVariantesModal, setShowVariantesModal] = useState(false)
   const paqueteFileInputRef = useRef<HTMLInputElement>(null)
 
   // Colecciones múltiples (A3)
@@ -831,6 +833,14 @@ export function CardList({ onPlegar }: { onPlegar?: () => void } = {}) {
               + Crear paquete
             </button>
             <button
+              onClick={() => setShowVariantesModal(true)}
+              title="Foil, holo, arte alterno y full art de una carta"
+              className="px-3 py-1 rounded-full text-xs bg-surface-2 hover:bg-card-border
+                         text-gray-300 transition-colors cursor-pointer"
+            >
+              ✨ Variantes
+            </button>
+            <button
               onClick={() => paqueteFileInputRef.current?.click()}
               title="Cargar un paquete desde un archivo .paquete.json"
               className="px-3 py-1 rounded-full text-xs bg-surface-2 hover:bg-card-border 
@@ -977,6 +987,9 @@ export function CardList({ onPlegar }: { onPlegar?: () => void } = {}) {
         }}
         onCancel={() => setShowPaqueteModal(false)}
       />
+
+      {/* Modal de variantes (foil/holo, arte alterno, full art) */}
+      <VariantesModal isOpen={showVariantesModal} onClose={() => setShowVariantesModal(false)} />
     </div>
   )
 }

@@ -2,7 +2,7 @@ import { useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { idSvg } from '../../forge/components/card-art/arte-codigo/colores'
 import { FACCIONES, FACCION_LORE, FACCION_RUNES } from '../../shared/types'
-import { normalizarDorso } from './dorsos'
+import { dorsoEspecialPorId, normalizarDorso } from './dorsos'
 import type { DorsoId } from './dorsos'
 
 /** Mismo lienzo que la carta (744×1038): el dorso llena su contenedor sin cambiar el tamaño de la carta. */
@@ -97,6 +97,22 @@ export function DorsoCarta({ id, style }: DorsoCartaProps) {
   const p = idSvg(useId())
   const ids = { fondo: `${p}-fondo`, halo: `${p}-halo`, patron: `${p}-patron` }
   const escalaRuna = 66 / 24
+
+  // Reverso especial: una imagen predefinida que llena el contenedor (que ya fija la proporción de la carta)
+  const especial = dorsoEspecialPorId(tipo)
+  if (especial) {
+    return (
+      <img
+        src={especial.imagen}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        decoding="async"
+        data-dorso={tipo}
+        style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', ...style }}
+      />
+    )
+  }
 
   return (
     <svg

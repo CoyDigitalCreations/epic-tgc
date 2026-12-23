@@ -4,6 +4,9 @@ import { useCardImage } from '../../forge/hooks/useCardImage'
 import type { AnyCard } from '../../shared/types'
 import { getCardMeta } from '../game'
 import type { CardInstance } from '../game'
+import { useAcabados } from '../acabados/contexto'
+import { aplicarVariante, varianteElegida } from '../../shared/data/variantes'
+import { useVariantes } from '../variantes/contexto'
 
 const ANCHO_CARTA = 744
 const ALTO_CARTA = 1038
@@ -22,7 +25,11 @@ interface CartaZoomProps {
 export function CartaZoom({ inst, onClose }: CartaZoomProps) {
   const cardId = inst.cardId ?? undefined
   const meta = cardId ? getCardMeta(cardId) : null
-  const imageUrl = useCardImage(cardId, meta?.hasImage, meta?.imageUrl)
+  const imagenBase = useCardImage(cardId, meta?.hasImage, meta?.imageUrl)
+  const variante = varianteElegida(useVariantes()[inst.owner], cardId)
+  const imageUrl = variante?.imagen ?? imagenBase
+  const acabadoGlobal = useAcabados()[inst.owner]
+  const acabado = variante?.acabado ?? acabadoGlobal
 
   // Escala para que quepa en el viewport (86% del alto, 90% del ancho).
   const [escala, setEscala] = useState(1)
@@ -50,7 +57,7 @@ export function CartaZoom({ inst, onClose }: CartaZoomProps) {
   // Stats en vivo de la instancia (overrides de efectos), como en MiniCard.
   const conStatsVivos =
     meta.type === 'Campeón' && (inst.poder !== undefined || inst.resistencia !== undefined)
-  const aRenderizar: AnyCard = conStatsVivos
+  const cartaViva: AnyCard = conStatsVivos
     ? {
         ...meta,
         stats: {
@@ -60,6 +67,7 @@ export function CartaZoom({ inst, onClose }: CartaZoomProps) {
         },
       }
     : meta
+  const aRenderizar = aplicarVariante(cartaViva, variante)
 
   return (
     <div
@@ -93,7 +101,7 @@ export function CartaZoom({ inst, onClose }: CartaZoomProps) {
               height: ALTO_CARTA,
             }}
           >
-            <RenderCarta card={aRenderizar} imageUrl={imageUrl} />
+            <RenderCarta card={aRenderizar} imageUrl={imageUrl} acabado={acabado} acabadoAnimado />
           </div>
         </div>
       </div>

@@ -7,6 +7,9 @@ import type { AnyCard } from '../../shared/types'
 import { getCardMeta } from '../game'
 import type { CardInstance } from '../game'
 import { useAnimacionActiva, useEnVuelo } from '../animacion/contexto'
+import { useAcabados } from '../acabados/contexto'
+import { aplicarVariante, varianteElegida } from '../../shared/data/variantes'
+import { useVariantes } from '../variantes/contexto'
 import { useDorsos } from '../dorsos/contexto'
 import { DorsoCarta } from '../dorsos/DorsoCarta'
 import { useInspeccionar } from './tableroContext'
@@ -126,7 +129,10 @@ export function MiniCard({
 }: MiniCardProps) {
   const cardId = inst.cardId ?? undefined
   const meta = cardId ? (carta ?? getCardMeta(cardId)) : null
-  const imageUrl = useCardImage(cardId, meta?.hasImage, meta?.imageUrl)
+  const imagenBase = useCardImage(cardId, meta?.hasImage, meta?.imageUrl)
+  // Variante elegida por su dueño para esta carta (arte alterno, foil/holo, full art); sin ella, la carta de siempre
+  const variante = varianteElegida(useVariantes()[inst.owner], cardId)
+  const imageUrl = variante?.imagen ?? imagenBase
   const ancho = anchoPx ?? TAMANOS[tamano]
   const escala = ancho / ANCHO_CARTA
   // Su fantasma está en vuelo: la carta real espera invisible (conserva el hueco)
@@ -134,6 +140,9 @@ export function MiniCard({
   const inspeccionar = useInspeccionar()
   // Reverso de la carta: el que eligió su DUEÑO (el rival ve sus dorsos con el reverso que ese rival escogió)
   const dorso = useDorsos()[inst.owner] ?? 0
+  // Acabado (foil/holo): el de la variante manda sobre el global de prueba. Estático en el tablero (muchas cartas a la vez), animado solo en el zoom
+  const acabadoGlobal = useAcabados()[inst.owner]
+  const acabado = variante?.acabado ?? acabadoGlobal
   const ancla = sinAncla ? undefined : inst.cardInstanceId
   // Rotación SOLO en campo (rotarSiAgotado): modales/mano/cadena siempre vertical
   const agotada = rotarSiAgotado && (agotado ?? inst.agotado === true)
@@ -279,7 +288,7 @@ export function MiniCard({
   // ATK/RES del render muestre los valores ACTUALES, no los del meta.
   const conStatsVivos =
     meta.type === 'Campeón' && (inst.poder !== undefined || inst.resistencia !== undefined)
-  const aRenderizar: AnyCard = conStatsVivos
+  const cartaViva: AnyCard = conStatsVivos
     ? {
         ...meta,
         stats: {
@@ -289,6 +298,7 @@ export function MiniCard({
         },
       }
     : meta
+  const aRenderizar = aplicarVariante(cartaViva, variante)
 
   return (
     <div className="group relative flex flex-col items-center gap-1" style={{ width: ancho, visibility }}>
@@ -340,7 +350,7 @@ export function MiniCard({
                   height: ALTO_CARTA,
                 }}
               >
-                <RenderCarta card={aRenderizar} imageUrl={imageUrl} />
+                <RenderCarta card={aRenderizar} imageUrl={imageUrl} acabado={acabado} />
               </div>
             </div>
           ) : (
@@ -352,7 +362,7 @@ export function MiniCard({
                 height: ALTO_CARTA,
               }}
             >
-              <RenderCarta card={aRenderizar} imageUrl={imageUrl} />
+              <RenderCarta card={aRenderizar} imageUrl={imageUrl} acabado={acabado} />
             </div>
           )}
         </div>

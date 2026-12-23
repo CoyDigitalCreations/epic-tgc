@@ -3,7 +3,7 @@ import { Seccion } from '../../shared/ui/Seccion'
 import { supabaseConfigurado } from '../backend/supabase'
 import { DorsoCarta } from './DorsoCarta'
 import { guardarDorso, guardarDorsoLocal, leerDorsoLocal, leerDorsoPerfil } from './dorsoApi'
-import { DORSOS } from './dorsos'
+import { dorsosElegibles } from './dorsos'
 import type { DorsoId } from './dorsos'
 
 /**
@@ -48,7 +48,7 @@ export function SelectorDorso() {
       <Seccion>Reverso de tus cartas</Seccion>
       <p className="text-xs text-gray-500">Elige el diseño con el que se verán tus cartas boca abajo. Tu rival verá tus cartas ocultas con este reverso.</p>
       <div role="radiogroup" aria-label="Reverso de tus cartas" className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-        {DORSOS.map((d) => {
+        {dorsosElegibles().map((d) => {
           const activo = d.id === elegido
           return (
             <button

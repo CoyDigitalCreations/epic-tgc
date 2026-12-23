@@ -5,7 +5,8 @@ import { fileToCompressedDataUrl, isValidImageFile } from '../utils/file-to-data
 import { useCardImage } from '../hooks/useCardImage'
 import type { AnyCard } from '../../shared/types'
 import { FACCION_COLORS, KEYWORDS } from '../../shared/types'
-import { CardFrame, CostGem, EtherHexagon, NamePlate, RuneIcon, StatBadge, TextScroll } from './card-art'
+import { CapaAcabado, CardFrame, CostGem, EtherHexagon, NamePlate, RuneIcon, StatBadge, TextScroll } from './card-art'
+import type { AcabadoId } from '../../shared/data/acabados'
 import { MedallonFaccion } from './card-art/arte-codigo'
 import { tamanoQueEntra } from './card-art/ajusteTexto'
 import { efectosComandante } from '../../shared/efectoComandante'
@@ -129,6 +130,13 @@ export interface RenderCartaProps {
   /** Click sobre el área de arte (para el modo editable de CardPreview) */
   onArtClick?: () => void
   artCursor?: 'pointer' | 'default'
+  /**
+   * Acabado visual encima de la carta (foil, holo). Opcional y apagado por defecto: el creador y la exportación a PNG/WebP NO lo
+   * pasan, así que las cartas del manual salen idénticas a siempre.
+   */
+  acabado?: AcabadoId
+  /** Barrido de luz continuo del acabado: solo para una carta aislada (el zoom), no para el tablero. */
+  acabadoAnimado?: boolean
 }
 
 export function RenderCarta({
@@ -136,6 +144,8 @@ export function RenderCarta({
   imageUrl,
   onArtClick,
   artCursor = 'default',
+  acabado,
+  acabadoAnimado = false,
 }: RenderCartaProps) {
   const theme = TYPE_THEME[card.type] ?? TYPE_THEME['Campeón']
   const rarityBorder = RARITY_BORDERS[card.rarity] ?? '#4a4a5a'
@@ -596,6 +606,9 @@ export function RenderCarta({
           {(card.id ?? 'CARD-001').slice(0, 8).toUpperCase()}
         </span>
       </div>
+
+      {/* Acabado (foil/holo): siempre lo último, encima de todo; sin él no se pinta nada */}
+      <CapaAcabado tipo={acabado} animado={acabadoAnimado} />
     </div>
   )
 }

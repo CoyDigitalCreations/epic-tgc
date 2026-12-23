@@ -5,6 +5,7 @@ import { Campo, CLASE_CAMPO } from '../../shared/ui/Campo'
 import { Seccion } from '../../shared/ui/Seccion'
 import { supabaseConfigurado } from '../backend/supabase'
 import { cerrarSesion, entrarConGoogle, guardarNombre, leerPerfil, NOMBRE_MAX, validarNombre, type Perfil as PerfilJugador } from '../backend/perfilApi'
+import { SelectorAcabado } from '../acabados/SelectorAcabado'
 import { SelectorDorso } from '../dorsos/SelectorDorso'
 import { useMazosStore } from '../useMazosStore'
 
@@ -135,6 +136,8 @@ export default function Perfil() {
         )}
 
         <SelectorDorso />
+
+        <SelectorAcabado />
 
         <section aria-label="Mis mazos">
           <Seccion cantidad={mazos.length}>Mis mazos</Seccion>

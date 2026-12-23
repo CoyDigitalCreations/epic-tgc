@@ -1,3 +1,4 @@
+export { CapaAcabado } from './CapaAcabado'
 export { CardFrame } from './CardFrame'
 export { CostGem } from './CostGem'
 export { EtherHexagon } from './EtherHexagon'

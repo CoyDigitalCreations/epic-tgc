@@ -11,6 +11,7 @@ import { usePartida, type PartidaConfig } from './usePartida'
 import { Tablero } from './components/Tablero'
 import { MazoEditor } from './components/MazoEditor'
 import { EffectPreviewModal } from './components/EffectPreviewModal'
+import { ProveedorCosmeticos } from './ProveedorCosmeticos'
 import { DorsosContext } from './dorsos/contexto'
 import { guardarDorsoBotLocal, leerDorsoBotLocal } from './dorsos/dorsoApi'
 import type { DorsoBotElegido } from './dorsos/dorsos'
@@ -164,7 +165,9 @@ export default function OnlineApp() {
   const config: PartidaConfig = { deckA, deckB, seed, delayMs: 350, dificultad }
   const keyPartida = `${mazoHumano.tipo}:${mazoHumano.id}-${rivalElegido}-${seed}-${mazoCustomElegido?.cardIds.length ?? 0}`
   return (
-    <Partida key={keyPartida} config={config} dorsoBot={dorsoBot} onAbandonar={salir} />
+    <ProveedorCosmeticos yo="A">
+      <Partida key={keyPartida} config={config} dorsoBot={dorsoBot} onAbandonar={salir} />
+    </ProveedorCosmeticos>
   )
 }
 

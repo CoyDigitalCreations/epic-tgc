@@ -228,12 +228,27 @@
   animation: delta-flota 1s ease-out both;
 }
 
+/* Barrido de luz del acabado (foil/holo) de una carta: solo se usa en el zoom, donde hay una sola carta. */
+@keyframes acabado-brillo {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.anim-acabado {
+  animation: acabado-brillo 4.5s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-modal-fondo,
   .anim-modal-panel,
   .anim-dock,
   .anim-stat-pop,
   .anim-delta,
+  .anim-acabado,
   .anim-revelar-dorso,
   .anim-revelar-frente,
   .anim-fin-victoria,

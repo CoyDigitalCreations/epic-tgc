@@ -25,6 +25,7 @@ import { useOnlineMatch } from './useOnlineMatch'
 import { guardarPartida, leerPartidaGuardada, olvidarPartida } from './partidaGuardada'
 import { PiedraPapelTijera } from './PiedraPapelTijera'
 import { ContadorInactividad } from './ContadorInactividad'
+import { ProveedorCosmeticos } from '../ProveedorCosmeticos'
 import { DorsosContext } from '../dorsos/contexto'
 import { useDorsosDePartida } from '../dorsos/useDorsos'
 import type { PptVista } from '../game'
@@ -291,12 +292,14 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_...`}
   // ── Partida online ───────────────────────────────────────────────────────
   if (enPartida && sala && userId) {
     return (
-      <PartidaOnline
-        gameId={sala.gameId}
-        code={sala.code}
-        player={sala.player}
-        onSalir={volverMenu}
-      />
+      <ProveedorCosmeticos yo={sala.player}>
+        <PartidaOnline
+          gameId={sala.gameId}
+          code={sala.code}
+          player={sala.player}
+          onSalir={volverMenu}
+        />
+      </ProveedorCosmeticos>
     )
   }
 
