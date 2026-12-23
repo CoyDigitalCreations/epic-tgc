@@ -55,6 +55,20 @@ export function variantesDeCarta(cardId: string | undefined): VarianteCarta[] {
 }
 
 /**
+ * Variantes que el jugador puede ELEGIR para una carta. Las `gratis` siempre; las de `tienda` solo se ofrecen mientras no exista la
+ * propiedad verificada en servidor (cobro): en desarrollo (`incluirTienda`) para poder probarlas, y en producción NO, para no regalar lo
+ * que se va a vender.
+ */
+export function variantesElegibles(cardId: string | undefined, incluirTienda: boolean = import.meta.env.DEV): VarianteCarta[] {
+  return variantesDeCarta(cardId).filter((v) => v.adquisicion === 'gratis' || incluirTienda)
+}
+
+/** Cartas que tienen al menos una variante elegible, en orden de aparición del catálogo. */
+export function cartasConVariantes(incluirTienda: boolean = import.meta.env.DEV): string[] {
+  return [...new Set(VARIANTES.map((v) => v.cardId))].filter((id) => variantesElegibles(id, incluirTienda).length > 0)
+}
+
+/**
  * Variante que debe verse para `cardId` según lo que eligió su dueño, o undefined (= la carta normal). Un id desconocido, o de otra
  * carta, se ignora: nunca rompe el dibujo.
  */

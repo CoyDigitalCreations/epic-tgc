@@ -3,6 +3,8 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   aplicarVariante,
+  cartasConVariantes,
+  variantesElegibles,
   normalizarVariantesElegidas,
   rutaImagenVariante,
   tieneEfectoVisual,
@@ -19,10 +21,6 @@ const B: VarianteCarta = { id: 'FB-010--foil', cardId: 'FB-010', nombre: 'Foil',
 
 describe('catálogo REAL de variantes (guardia)', () => {
   const DIR = join(process.cwd(), 'public', 'cartas', 'variantes')
-
-  it('hoy está vacío: nadie ve nada nuevo hasta que haya contenido y cobro', () => {
-    expect(VARIANTES).toEqual([])
-  })
 
   it('cada entrada futura cumple las reglas: id `{cardId}--slug` único, carta que existe, algo visible que cambia y datos válidos', () => {
     const ids = VARIANTES.map((v) => v.id)
@@ -88,6 +86,21 @@ describe('variantes (con catálogo de ejemplo)', () => {
     expect(normalizarVariantesElegidas({ 'FB-010': A.id })).toEqual({ 'FB-010': A.id })
     expect(normalizarVariantesElegidas({ 'FB-010': 'borrada', 'FB-011': A.id, 'FB-012': 5 })).toEqual({})
     for (const raro of [null, undefined, 'x', 3, [], [A.id]]) expect(normalizarVariantesElegidas(raro)).toEqual({})
+  })
+
+  it('variantesElegibles: las gratis siempre; las de tienda solo si se piden (desarrollo)', () => {
+    expect(variantesElegibles('FB-010', false).map((v) => v.id)).toEqual([A.id])
+    expect(variantesElegibles('FB-010', true).map((v) => v.id)).toEqual([A.id, B.id])
+    expect(variantesElegibles('FB-011', true)).toEqual([])
+    expect(variantesElegibles(undefined, true)).toEqual([])
+  })
+
+  it('cartasConVariantes: sin repetir y sin cartas cuyas variantes están todas en tienda (producción)', () => {
+    expect(cartasConVariantes(true)).toEqual(['FB-010'])
+    VARIANTES.length = 0
+    VARIANTES.push(B)
+    expect(cartasConVariantes(false)).toEqual([])
+    expect(cartasConVariantes(true)).toEqual(['FB-010'])
   })
 
   it('tieneEfectoVisual: una variante que no cambia nada no es una variante', () => {

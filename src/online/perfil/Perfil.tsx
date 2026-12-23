@@ -7,6 +7,7 @@ import { supabaseConfigurado } from '../backend/supabase'
 import { cerrarSesion, entrarConGoogle, guardarNombre, leerPerfil, NOMBRE_MAX, validarNombre, type Perfil as PerfilJugador } from '../backend/perfilApi'
 import { SelectorAcabado } from '../acabados/SelectorAcabado'
 import { SelectorDorso } from '../dorsos/SelectorDorso'
+import { SelectorVariantes } from '../variantes/SelectorVariantes'
 import { useMazosStore } from '../useMazosStore'
 
 /** Perfil del jugador: nombre visible, estado de la cuenta (o invitado) y sus mazos personalizados. */
@@ -136,6 +137,8 @@ export default function Perfil() {
         )}
 
         <SelectorDorso />
+
+        <SelectorVariantes />
 
         <SelectorAcabado />
 
